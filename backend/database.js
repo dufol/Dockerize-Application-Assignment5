@@ -1,7 +1,10 @@
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 
-const dbPath = path.join(__dirname, 'recipes.db');
+const dbPath = process.env.NODE_ENV === 'test'
+  ? ':memory:'
+  : path.join(__dirname, 'recipes.db');
+
 const db = new sqlite3.Database(dbPath);
 
 db.serialize(() => {
@@ -22,7 +25,7 @@ db.serialize(() => {
       return;
     }
     
-    if (row.count === 0) {
+    if (row.count === 0 && process.env.NODE_ENV !== 'test') {
       console.log('Adding sample recipes...');
       const sampleRecipes = [
         {
